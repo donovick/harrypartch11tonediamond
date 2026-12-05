@@ -3,972 +3,1033 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Harry Partch 11-Limit Tonality Diamond & 43-Tone Scale Explorer</title>
+<title>Harry Partch 11-Limit Tonality Diamond &amp; 43-Tone Scale Explorer</title>
 <style>
   :root {
     --bg: #0f1117;
-    --panel: #181b24;
-    --panel-alt: #1f2430;
-    --border: #2e3446;
-    --text: #e8ecf4;
-    --muted: #94a0b8;
-    --accent: #f59e0b;
-    --otonality: #38bdf8;
-    --utonality: #fb7185;
-    --unity: #a78bfa;
-    --secondary: #34d399;
+    --panel: #181c26;
+    --panel-alt: #1f2432;
+    --border: #2c3347;
+    --text: #e6e9f2;
+    --muted: #939bb3;
+    --accent: #e59838;
+    --accent-soft: rgba(229, 152, 56, 0.16);
+    --otonality: #4da6ff;
+    --utonality: #ff6b8b;
+    --identity: #50d890;
+    --secondary: #a78bfa;
   }
-  * { box-sizing: border-box; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
-    margin: 0;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     background: var(--bg);
     color: var(--text);
-    line-height: 1.45;
+    line-height: 1.5;
+    padding: 20px;
   }
+  .container { max-width: 1320px; margin: 0 auto; }
   header {
-    background: var(--panel);
-    border-bottom: 1px solid var(--border);
-    padding: 14px 20px;
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    align-items: center;
+    gap: 16px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 20px;
   }
   header h1 {
-    margin: 0;
-    font-size: 1.15rem;
+    font-size: 1.5rem;
     font-weight: 700;
-    letter-spacing: 0.01em;
+    letter-spacing: -0.02em;
+    color: #fff;
   }
   header p {
-    margin: 2px 0 0;
-    font-size: 0.82rem;
+    font-size: 0.9rem;
     color: var(--muted);
   }
-  .controls-bar {
+  .header-actions {
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
     align-items: center;
   }
+  button, select, input[type="text"] {
+    background: var(--panel-alt);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 7px 12px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  button:hover, select:hover { border-color: var(--accent); }
+  button.primary {
+    background: var(--accent);
+    color: #111;
+    font-weight: 600;
+    border-color: var(--accent);
+  }
+  button.primary:hover { filter: brightness(1.08); }
+  button.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  /* Collapsible Instructions Guide */
+  .guide-panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 20px;
+    overflow: hidden;
+  }
+  .guide-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 18px;
+    background: var(--panel-alt);
+    cursor: pointer;
+    user-select: none;
+  }
+  .guide-header h2 {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .guide-body {
+    padding: 18px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px;
+    border-top: 1px solid var(--border);
+  }
+  .guide-body.hidden { display: none; }
+  .guide-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px;
+  }
+  .guide-card h3 {
+    font-size: 0.9rem;
+    color: #fff;
+    margin-bottom: 6px;
+  }
+  .guide-card p, .guide-card li {
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+  .guide-card ul { padding-left: 16px; margin-top: 4px; }
+  .guide-card li { margin-bottom: 4px; }
+  kbd {
+    background: var(--panel-alt);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1px 5px;
+    font-size: 0.78rem;
+    font-family: monospace;
+    color: var(--text);
+  }
+
+  /* Control Bar */
+  .controls-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: center;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin-bottom: 20px;
+  }
   .control-group {
     display: flex;
     align-items: center;
-    gap: 6px;
-    background: var(--panel-alt);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 5px 10px;
-    font-size: 0.82rem;
+    gap: 8px;
+    font-size: 0.84rem;
   }
-  label { color: var(--muted); font-weight: 600; }
-  select, input[type="number"], input[type="text"], button {
-    background: #12151d;
-    color: var(--text);
-    border: 1px solid var(--border);
-    border-radius: 4px;
-    padding: 4px 8px;
-    font-size: 0.82rem;
-  }
-  button {
-    cursor: pointer;
-    font-weight: 600;
-    transition: background 0.15s, border-color 0.15s;
-  }
-  button:hover { background: #262c3d; border-color: var(--accent); }
-  button.primary { background: var(--accent); color: #111; border-color: var(--accent); }
-  button.primary:hover { background: #fbbf24; }
-  button.active { background: #2d364d; border-color: var(--otonality); color: var(--otonality); }
+  .control-group label { color: var(--muted); font-weight: 500; }
 
-  .tabs {
-    display: flex;
-    gap: 6px;
-    padding: 10px 20px 0;
-    border-bottom: 1px solid var(--border);
-    background: var(--panel);
-    flex-wrap: wrap;
-  }
-  .tab-btn {
-    padding: 8px 14px;
-    border: 1px solid transparent;
-    border-bottom: none;
-    border-radius: 6px 6px 0 0;
-    background: transparent;
-    color: var(--muted);
-    font-size: 0.86rem;
-  }
-  .tab-btn.active {
-    background: var(--bg);
-    color: var(--text);
-    border-color: var(--border);
-  }
-
-  main {
-    padding: 18px 20px;
-    max-width: 1400px;
-    margin: 0 auto;
-  }
-  .view-section { display: none; }
-  .view-section.active { display: block; }
-
-  .grid-2 {
+  /* Main Grid */
+  .main-grid {
     display: grid;
-    grid-template-columns: 1.45fr 1fr;
-    gap: 18px;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 20px;
+    margin-bottom: 20px;
   }
-  @media (max-width: 980px) { .grid-2 { grid-template-columns: 1fr; } }
-
+  @media (max-width: 960px) {
+    .main-grid { grid-template-columns: 1fr; }
+  }
   .card {
     background: var(--panel);
     border: 1px solid var(--border);
     border-radius: 10px;
-    padding: 16px;
+    padding: 18px;
   }
-  .card h2 {
-    margin: 0 0 10px;
-    font-size: 1rem;
+  .card-title {
+    font-size: 1.02rem;
+    font-weight: 600;
+    margin-bottom: 4px;
     display: flex;
-    align-items: center;
     justify-content: space-between;
+    align-items: center;
+  }
+  .card-subtitle {
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin-bottom: 14px;
   }
 
-  /* Diamond Grid */
+  /* Tonality Diamond Grid */
   .diamond-wrapper {
     display: flex;
     flex-direction: column;
     align-items: center;
-    overflow-x: auto;
-    padding: 12px 0;
-  }
-  .diamond-row {
-    display: flex;
     justify-content: center;
-    gap: 8px;
-    margin: 4px 0;
+    padding: 10px 0;
+    overflow-x: auto;
   }
-  .node {
-    width: 68px;
-    height: 54px;
-    border-radius: 8px;
+  .diamond-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 56px);
+    gap: 6px;
+    transform: rotate(-45deg);
+    margin: 56px 0;
+  }
+  .diamond-cell {
+    width: 56px;
+    height: 56px;
     background: var(--panel-alt);
-    border: 1.5px solid var(--border);
+    border: 1px solid var(--border);
+    border-radius: 8px;
     display: flex;
-    flex-direction: column;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    user-select: none;
-    transition: transform 0.1s, border-color 0.15s, background 0.15s;
+    transition: all 0.14s ease;
+    position: relative;
   }
-  .node:hover { transform: scale(1.06); border-color: var(--accent); }
-  .node.selected { border-color: var(--accent); background: #2e2618; box-shadow: 0 0 0 2px rgba(245,158,11,0.3); }
-  .node.unity { border-color: var(--unity); }
-  .node.otonal-highlight { background: rgba(56,189,248,0.16); border-color: var(--otonality); }
-  .node.utonal-highlight { background: rgba(251,113,133,0.16); border-color: var(--utonality); }
-  .node .ratio { font-weight: 700; font-size: 0.9rem; }
-  .node .cents { font-size: 0.7rem; color: var(--muted); }
+  .diamond-cell span {
+    transform: rotate(45deg);
+    font-size: 0.84rem;
+    font-weight: 700;
+    pointer-events: none;
+  }
+  .diamond-cell:hover {
+    border-color: var(--accent);
+    transform: scale(1.06);
+    z-index: 2;
+  }
+  .diamond-cell.active {
+    background: var(--accent);
+    color: #111;
+    border-color: #fff;
+    box-shadow: 0 0 14px rgba(229, 152, 56, 0.5);
+    z-index: 3;
+  }
+  .diamond-cell.identity { border-color: var(--identity); }
+  .diamond-cell.otonal-highlight { background: rgba(77, 166, 255, 0.2); border-color: var(--otonality); }
+  .diamond-cell.utonal-highlight { background: rgba(255, 107, 139, 0.2); border-color: var(--utonality); }
 
-  /* 43-Tone Scale Strip */
-  .scale-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(74px, 1fr));
-    gap: 6px;
-    margin-top: 10px;
-  }
-  .scale-cell {
-    background: var(--panel-alt);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 6px 4px;
-    text-align: center;
-    cursor: pointer;
-    font-size: 0.78rem;
-  }
-  .scale-cell:hover { border-color: var(--accent); }
-  .scale-cell.selected { border-color: var(--accent); background: #2e2618; }
-  .scale-cell.diamond-member { border-top: 3px solid var(--otonality); }
-  .scale-cell.secondary-member { border-top: 3px solid var(--secondary); }
-  .scale-cell .deg { font-size: 0.66rem; color: var(--muted); }
-  .scale-cell .rat { font-weight: 700; font-size: 0.85rem; margin: 2px 0; }
-  .scale-cell .cnt { font-size: 0.68rem; color: var(--muted); }
-
-  /* Adapted Viola Fingerboard */
-  .fingerboard-box {
-    overflow-x: auto;
-    padding: 10px 0;
-  }
-  svg.viola-svg {
-    width: 100%;
-    min-width: 820px;
-    height: 230px;
-    background: #141720;
-    border-radius: 8px;
-    border: 1px solid var(--border);
-  }
-
-  /* Speech Inflection Tracer */
-  .phrase-tokens {
+  .diamond-legend {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
-    margin: 12px 0;
-  }
-  .token-card {
-    background: var(--panel-alt);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 8px 10px;
-    min-width: 78px;
-    text-align: center;
-    cursor: pointer;
-  }
-  .token-card.playing { border-color: var(--accent); background: #2e2618; }
-  .token-word { font-weight: 700; font-size: 0.9rem; margin-bottom: 4px; }
-  .token-ratio { font-size: 0.8rem; color: var(--otonality); font-weight: 600; }
-
-  /* Oscilloscope & Lissajous */
-  canvas.scope {
-    width: 100%;
-    height: 180px;
-    background: #0b0d12;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    display: block;
-  }
-
-  .stat-row {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
-    margin: 10px 0;
-  }
-  .stat-box {
-    background: var(--panel-alt);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 8px 10px;
-  }
-  .stat-box .lbl { font-size: 0.72rem; color: var(--muted); }
-  .stat-box .val { font-size: 1rem; font-weight: 700; margin-top: 2px; }
-
-  .legend {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
+    gap: 14px;
     font-size: 0.78rem;
     color: var(--muted);
     margin-top: 8px;
   }
-  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; }
-  textarea.code-out {
+  .legend-item { display: flex; align-items: center; gap: 6px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+  /* Readout & Scope */
+  .readout-box {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 14px;
+  }
+  .stat label { display: block; font-size: 0.72rem; color: var(--muted); text-transform: uppercase; }
+  .stat strong { font-size: 1.05rem; color: #fff; }
+  canvas#scopeCanvas {
     width: 100%;
-    height: 160px;
-    background: #0b0d12;
-    color: #a5f3fc;
+    height: 150px;
+    background: #0a0c10;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    display: block;
+    margin-bottom: 14px;
+  }
+
+  /* 43-Tone Scale */
+  .scale-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+    gap: 6px;
+  }
+  .scale-btn {
+    padding: 6px 4px;
+    text-align: center;
+    border-radius: 6px;
+    background: var(--panel-alt);
+    border: 1px solid var(--border);
+    cursor: pointer;
+  }
+  .scale-btn .r { display: block; font-size: 0.82rem; font-weight: 700; color: #fff; }
+  .scale-btn .c { display: block; font-size: 0.68rem; color: var(--muted); }
+  .scale-btn .k { display: block; font-size: 0.65rem; color: var(--accent); margin-top: 2px; }
+  .scale-btn.primary-tone { border-bottom: 2px solid var(--identity); }
+  .scale-btn.secondary-tone { border-bottom: 2px solid var(--secondary); }
+  .scale-btn.active { background: var(--accent); border-color: #fff; }
+  .scale-btn.active .r, .scale-btn.active .c, .scale-btn.active .k { color: #111; }
+
+  /* Adapted Viola Fingerboard */
+  .viola-board {
+    background: #231912;
+    border: 2px solid #4a3525;
+    border-radius: 8px;
+    padding: 12px;
+    overflow-x: auto;
+  }
+  .viola-string {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .viola-string:last-child { margin-bottom: 0; }
+  .string-label {
+    width: 44px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+  .brad-btn {
+    padding: 4px 7px;
+    font-size: 0.74rem;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(229, 152, 56, 0.35);
+    color: #f3e5d0;
+    border-radius: 4px;
+    min-width: 46px;
+    text-align: center;
+  }
+  .brad-btn:hover, .brad-btn.active {
+    background: var(--accent);
+    color: #111;
+    font-weight: 700;
+  }
+
+  /* Li Po Tracer & Exports */
+  .tracer-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .tracer-row input[type="text"] { flex: 1; min-width: 220px; cursor: text; }
+  .syllable-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    min-height: 64px;
+    margin-bottom: 12px;
+  }
+  .syllable-chip {
+    background: var(--panel-alt);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 10px;
+    text-align: center;
+    cursor: pointer;
+  }
+  .syllable-chip:hover, .syllable-chip.active {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .syllable-chip .word { display: block; font-size: 0.86rem; font-weight: 600; }
+  .syllable-chip .rat { display: block; font-size: 0.72rem; color: var(--accent); }
+  textarea.export-box {
+    width: 100%;
+    height: 110px;
+    background: #0a0c10;
+    color: #b8c2db;
     border: 1px solid var(--border);
     border-radius: 6px;
     padding: 10px;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-family: monospace;
     font-size: 0.78rem;
-    margin-top: 8px;
+    resize: vertical;
   }
 </style>
 </head>
 <body>
+<div class="container">
+  <header>
+    <div>
+      <h1>Harry Partch 11-Limit Tonality Diamond &amp; 43-Tone Explorer</h1>
+      <p>Interactive Just-Intonation Lattice, Adapted Viola Fingerboard &amp; <em>Li Po</em> Speech-Inflection Studio</p>
+    </div>
+    <div class="header-actions">
+      <button id="toggleGuideBtn" class="active" onclick="toggleGuide()">Hide User Guide</button>
+      <button id="droneBtn" onclick="toggleDrone()">Drone: OFF (1/1 + 3/2)</button>
+      <button id="compare12TetBtn" onclick="toggle12Tet()">Compare 12-TET: OFF</button>
+    </div>
+  </header>
 
-<header>
-  <div>
-    <h1>Harry Partch 11-Limit Tonality Diamond &amp; 43-Tone Scale Explorer</h1>
-    <p>Interactive Just Intonation Lattice, Adapted Viola Fingerboard &amp; <em>Seventeen Lyrics by Li Po</em> Speech-Inflection Workbench</p>
-  </div>
+  <!-- Built-In User Guide & Instructions -->
+  <section class="guide-panel" id="guidePanel">
+    <div class="guide-header" onclick="toggleGuide()">
+      <h2>How to Use This Explorer — Quick Start &amp; Musical Guide</h2>
+      <span id="guideToggleLabel" style="font-size:0.8rem;color:var(--muted);">Click to collapse</span>
+    </div>
+    <div class="guide-body" id="guideBody">
+      <div class="guide-card">
+        <h3>1. Audio &amp; Fundamental Setup</h3>
+        <ul>
+          <li>Click any ratio tile, scale button, or viola brad to trigger Web Audio playback.</li>
+          <li>Choose your <strong>1/1 Tonic</strong> (Partch used <strong>G2 = 98 Hz</strong> or <strong>G3 = 196 Hz</strong> for his Adapted Viola).</li>
+          <li>Switch timbres between <strong>Adapted Viola</strong> (warm bowed string), <strong>Chromelodeon</strong> (reed organ), and <strong>Kithara</strong> (plucked harp).</li>
+          <li>Toggle <strong>Drone (1/1 + 3/2)</strong> to hear pure ratios beat-free against an open fifth.</li>
+        </ul>
+      </div>
+      <div class="guide-card">
+        <h3>2. Navigating the 11-Limit Diamond</h3>
+        <ul>
+          <li><strong>Otonalities (Blue):</strong> Upper-left to lower-right diagonals share a denominator (overtone series chords: 1, 9, 5, 11, 3, 7).</li>
+          <li><strong>Utonalities (Pink):</strong> Lower-left to upper-right diagonals share a numerator (subharmonic minor-like inversions).</li>
+          <li>Use the <strong>Chord Sweep</strong> buttons to arpeggiate full 6-note otonal or utonal diagonals.</li>
+          <li>Press <kbd>&uarr;</kbd> <kbd>&darr;</kbd> <kbd>&larr;</kbd> <kbd>&rarr;</kbd> arrow keys anytime to step across the diamond lattice in four directions.</li>
+        </ul>
+      </div>
+      <div class="guide-card">
+        <h3>3. 43-Tone Scale &amp; Keyboard Play</h3>
+        <ul>
+          <li>The 43-tone grid expands the 29 diamond ratios with 14 secondary passing ratios (purple underline) for smooth speech melody.</li>
+          <li>Play the lower scale octave directly with your computer keyboard (<kbd>A</kbd>–<kbd>L</kbd>, <kbd>W</kbd>–<kbd>P</kbd>, <kbd>Z</kbd>–<kbd>M</kbd>).</li>
+          <li>Toggle <strong>Compare 12-TET</strong> to sound the nearest equal-tempered piano pitch immediately after the just-intonation ratio and observe the cents deviation.</li>
+        </ul>
+      </div>
+      <div class="guide-card">
+        <h3>4. Adapted Viola &amp; Li Po Tracer</h3>
+        <ul>
+          <li><strong>Adapted Viola:</strong> Click inlaid brass brad ratios along the four strings (<code>C3–G3–D4–A4</code>) just as Partch fingered them.</li>
+          <li><strong>Li Po Speech Tracer:</strong> Select a line from <em>"On the Ship of Spice-Wood"</em> (or type custom lyrics), click individual syllables, or press <strong>Intone Phrase</strong> to hear speech-inflected melody.</li>
+          <li>Generate ready-to-copy <strong>Scala (.scl)</strong> tuning files or microtonal <strong>MusicXML</strong> snippets at the bottom.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Global Synthesizer Controls -->
   <div class="controls-bar">
     <div class="control-group">
-      <label for="baseFreq">1/1 Tonic:</label>
-      <select id="baseFreq">
-        <option value="98.00">G2 (98.00 Hz - Partch Standard)</option>
-        <option value="196.00" selected>G3 (196.00 Hz - Adapted Viola)</option>
-        <option value="261.63">C4 (261.63 Hz)</option>
-        <option value="220.00">A3 (220.00 Hz)</option>
+      <label for="tonicSelect">1/1 Fundamental:</label>
+      <select id="tonicSelect" onchange="updateTonic()">
+        <option value="98">G2 — 98.00 Hz (Partch Viola Low)</option>
+        <option value="196" selected>G3 — 196.00 Hz (Partch Standard)</option>
+        <option value="261.6256">C4 — 261.63 Hz (Middle C)</option>
+        <option value="220">A3 — 220.00 Hz (Concert A)</option>
       </select>
     </div>
     <div class="control-group">
-      <label for="timbre">Timbre:</label>
-      <select id="timbre">
-        <option value="triangle">Adapted Viola (Warm)</option>
-        <option value="sawtooth">Chromelodeon (Reed)</option>
-        <option value="sine">Pure Sine (Scope Lock)</option>
+      <label for="timbreSelect">Instrument Timbre:</label>
+      <select id="timbreSelect">
+        <option value="viola" selected>Adapted Viola (Warm Bowed)</option>
+        <option value="chromelodeon">Chromelodeon (Reed Organ)</option>
+        <option value="kithara">Kithara (Plucked String)</option>
       </select>
     </div>
     <div class="control-group">
-      <input type="checkbox" id="droneToggle">
-      <label for="droneToggle">1/1 + 3/2 Drone</label>
+      <label for="scopeModeSelect">Visualizer:</label>
+      <select id="scopeModeSelect">
+        <option value="lissajous" selected>Lissajous Ratio Phase Lock</option>
+        <option value="wave">Real-Time Waveform</option>
+      </select>
     </div>
     <div class="control-group">
-      <input type="checkbox" id="compare12Tet">
-      <label for="compare12Tet">Compare 12-TET</label>
+      <button onclick="playDiagonal('otonal')">Sweep Current Otonality</button>
+      <button onclick="playDiagonal('utonal')">Sweep Current Utonality</button>
     </div>
-    <button id="stopAllBtn">Stop Audio</button>
   </div>
-</header>
 
-<nav class="tabs">
-  <button class="tab-btn active" data-tab="diamondTab">11-Limit Tonality Diamond</button>
-  <button class="tab-btn" data-tab="scaleTab">43-Tone Scale &amp; Keyboard</button>
-  <button class="tab-btn" data-tab="violaTab">Adapted Viola Fingerboard</button>
-  <button class="tab-btn" data-tab="liPoTab">Li Po Speech-Inflection Tracer</button>
-  <button class="tab-btn" data-tab="exportTab">Scala (.scl) &amp; MusicXML Export</button>
-</nav>
-
-<main>
-  <!-- TAB 1: TONALITY DIAMOND -->
-  <section id="diamondTab" class="view-section active">
-    <div class="grid-2">
-      <div class="card">
-        <h2>
-          <span>11-Limit Tonality Diamond (1 - 9 - 5 - 11 - 3 - 7)</span>
-          <span style="font-size:0.78rem;color:var(--muted);">Use Arrow Keys or Click Nodes</span>
-        </h2>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-          <button id="playOtonalityBtn" style="border-color:var(--otonality);color:var(--otonality);">Play Selected Otonality</button>
-          <button id="playUtonalityBtn" style="border-color:var(--utonality);color:var(--utonality);">Play Selected Utonality</button>
-          <button id="playChordBtn" class="primary">Arpeggiate Both</button>
-        </div>
-        <div id="diamondContainer" class="diamond-wrapper"></div>
-        <div class="legend">
-          <span><span class="dot" style="background:var(--unity);"></span>1/1 Unity Axis</span>
-          <span><span class="dot" style="background:var(--otonality);"></span>Otonality (Common Denominator)</span>
-          <span><span class="dot" style="background:var(--utonality);"></span>Utonality (Common Numerator)</span>
-        </div>
-      </div>
-
-      <div class="card">
-        <h2>Selected Interval &amp; Harmonic Scope</h2>
-        <div class="stat-row">
-          <div class="stat-box"><div class="lbl">Ratio</div><div class="val" id="infoRatio">1/1</div></div>
-          <div class="stat-box"><div class="lbl">Frequency</div><div class="val" id="infoFreq">196.00 Hz</div></div>
-          <div class="stat-box"><div class="lbl">Cents (JI / 12-TET)</div><div class="val" id="infoCents">0.0 ¢</div></div>
-        </div>
-        <div class="stat-row">
-          <div class="stat-box"><div class="lbl">Otonality Identity</div><div class="val" id="infoOto">1-Otonality</div></div>
-          <div class="stat-box"><div class="lbl">Utonality Identity</div><div class="val" id="infoUto">1-Utonality</div></div>
-          <div class="stat-box"><div class="lbl">12-TET Deviation</div><div class="val" id="infoDev">0.0 ¢</div></div>
-        </div>
-        <div style="margin:10px 0 6px;display:flex;justify-content:space-between;align-items:center;">
-          <span style="font-size:0.82rem;color:var(--muted);">Real-Time Waveform / Lissajous Phase Scope (vs. 1/1)</span>
-          <select id="scopeMode">
-            <option value="lissajous">Lissajous Ratio Lock</option>
-            <option value="wave">Dual Waveform</option>
-          </select>
-        </div>
-        <canvas id="scopeCanvas" class="scope" width="520" height="180"></canvas>
-      </div>
-    </div>
-  </section>
-
-  <!-- TAB 2: 43-TONE SCALE -->
-  <section id="scaleTab" class="view-section">
+  <!-- Main Workspace -->
+  <div class="main-grid">
+    <!-- Left: 11-Limit Tonality Diamond -->
     <div class="card">
-      <h2>
-        <span>Partch 43-Tone Just-Intonation Scale (One Octave)</span>
-        <span style="font-size:0.78rem;color:var(--muted);">Keys A–L / Z–M play scale degrees • Left/Right arrows step pitches</span>
-      </h2>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-        <button id="playScaleAscBtn" class="primary">Play Full 43-Tone Scale</button>
-        <button id="filterDiamondBtn">Highlight 29 Diamond Ratios</button>
+      <div class="card-title">
+        <span>11-Limit Tonality Diamond (Identities: 1, 9, 5, 11, 3, 7)</span>
+        <span style="font-size:0.78rem;color:var(--accent);">Arrow Keys Active</span>
       </div>
-      <div id="scaleGrid" class="scale-grid"></div>
-      <div class="legend">
-        <span><span class="dot" style="background:var(--otonality);"></span>Primary 11-Limit Diamond Ratio (29 tones)</span>
-        <span><span class="dot" style="background:var(--secondary);"></span>Secondary Bridging Ratio (14 tones)</span>
+      <div class="card-subtitle">Click any ratio cell to sound it. Blue highlights its Otonality row; Pink highlights its Utonality column.</div>
+
+      <div class="diamond-wrapper">
+        <div class="diamond-grid" id="diamondGrid"></div>
+        <div class="diamond-legend">
+          <span class="legend-item"><span class="dot" style="background:var(--identity)"></span>1/1 Unison Identity</span>
+          <span class="legend-item"><span class="dot" style="background:var(--otonality)"></span>Otonality (Over-series)</span>
+          <span class="legend-item"><span class="dot" style="background:var(--utonality)"></span>Utonality (Under-series)</span>
+          <span class="legend-item"><span class="dot" style="background:var(--accent)"></span>Selected Ratio</span>
+        </div>
       </div>
     </div>
-  </section>
 
-  <!-- TAB 3: ADAPTED VIOLA -->
-  <section id="violaTab" class="view-section">
+    <!-- Right: Pitch Readout, Lissajous Scope & Adapted Viola -->
     <div class="card">
-      <h2>
-        <span>Harry Partch Adapted Viola Fingerboard (Inlaid Brass Brads)</span>
-        <span style="font-size:0.8rem;color:var(--muted);">Tuned in 5ths: C3 (130.67 Hz) • G3 (196.00 Hz) • D4 (294.00 Hz) • A4 (441.00 Hz)</span>
-      </h2>
-      <p style="font-size:0.84rem;color:var(--muted);margin-top:0;">
-        Click any brass brad position along the four strings to hear the exact ratio against the open string.
-      </p>
-      <div class="fingerboard-box">
-        <svg id="violaSvg" class="viola-svg" viewBox="0 0 960 230"></svg>
-      </div>
-    </div>
-  </section>
+      <div class="card-title"><span>Acoustic Readout &amp; Ratio Phase Scope</span></div>
+      <div class="card-subtitle">Live frequency, cents above 1/1, and harmonic ratio locking against the fundamental.</div>
 
-  <!-- TAB 4: LI PO SPEECH TRACER -->
-  <section id="liPoTab" class="view-section">
-    <div class="card">
-      <h2>
-        <span>Speech-Inflection Pitch Tracer — <em>"On the Ship of Spice-Wood"</em> (Li Bai / Obata)</span>
-      </h2>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-        <select id="liPoPreset">
-          <option value="0">Line 1: My ship is built of spice-wood and has a rudder of mu-lan;</option>
-          <option value="1">Line 2: Musicians sit at the two ends with jeweled bamboo flutes and pipes of gold.</option>
-          <option value="2">Line 3: Now with the strokes of my inspired pen I shake the Five Mountains.</option>
-          <option value="3">Line 4: While the palaces and towers of the Chu kings have vanished from the hills.</option>
-        </select>
-        <button id="playPhraseBtn" class="primary">Intone Phrase</button>
+      <div class="readout-box">
+        <div class="stat"><label>Ratio</label><strong id="statRatio">1/1</strong></div>
+        <div class="stat"><label>Frequency</label><strong id="statFreq">196.00 Hz</strong></div>
+        <div class="stat"><label>Cents</label><strong id="statCents">0.0 ¢</strong></div>
+        <div class="stat"><label>12-TET Diff</label><strong id="statDiff">0.0 ¢ (G3)</strong></div>
       </div>
-      <div style="display:flex;gap:8px;margin-bottom:10px;">
-        <input type="text" id="customLyricInput" style="flex:1;" placeholder="Or type custom English text to map speech cadence to Partch ratios...">
-        <button id="mapCustomLyricBtn">Map Text</button>
-      </div>
-      <div id="phraseTokens" class="phrase-tokens"></div>
-      <p style="font-size:0.8rem;color:var(--muted);margin-bottom:0;">
-        Click any syllable ratio selector to customize its intonation contour, then click <strong>Intone Phrase</strong>.
-      </p>
-    </div>
-  </section>
 
-  <!-- TAB 5: EXPORT -->
-  <section id="exportTab" class="view-section">
-    <div class="grid-2">
-      <div class="card">
-        <h2>Scala Tuning File (.scl) — Partch 43-Tone Scale</h2>
-        <p style="font-size:0.82rem;color:var(--muted);">Compatible with Surge XT, Pianoteq, Kontakt, and microtonal hardware synthesizers.</p>
-        <button id="copySclBtn" class="primary">Copy .scl to Clipboard</button>
-        <textarea id="sclOutput" class="code-out" readonly></textarea>
-      </div>
-      <div class="card">
-        <h2>Microtonal MusicXML Snippet (Current Li Po Phrase)</h2>
-        <p style="font-size:0.82rem;color:var(--muted);">Exports syllable pitches with cent-deviation &lt;alter&gt; values for Dorico, MuseScore, or Sibelius.</p>
-        <button id="copyXmlBtn" class="primary">Copy MusicXML to Clipboard</button>
-        <textarea id="xmlOutput" class="code-out" readonly></textarea>
-      </div>
+      <canvas id="scopeCanvas" width="520" height="150"></canvas>
+
+      <div class="card-title" style="margin-top:8px;"><span>Adapted Viola Fingerboard (Inlaid Brass Brads)</span></div>
+      <div class="card-subtitle">Tuned in fifths (C3 – G3 – D4 – A4) with microtonal ratio positions marked along the neck.</div>
+      <div class="viola-board" id="violaBoard"></div>
     </div>
-  </section>
-</main>
+  </div>
+
+  <!-- 43-Tone Scale Section -->
+  <div class="card" style="margin-bottom:20px;">
+    <div class="card-title">
+      <span>Partch’s 43-Tone One-Octave Just-Intonation Scale</span>
+      <span style="font-size:0.78rem;color:var(--muted);">Green = 29 Diamond Ratios | Purple = 14 Secondary Passing Ratios</span>
+    </div>
+    <div class="card-subtitle">Click any degree or press the mapped QWERTY key shown at the bottom of each tile.</div>
+    <div class="scale-grid" id="scaleGrid"></div>
+  </div>
+
+  <!-- Li Po Speech-Inflection Tracer & Tuning Export -->
+  <div class="card">
+    <div class="card-title"><span>Li Po Speech-Inflection Pitch Tracer &amp; Tuning Export</span></div>
+    <div class="card-subtitle">Explore speech-inflected settings from <em>"On the Ship of Spice-Wood"</em> (No. 12 from <em>Seventeen Lyrics by Li Po</em>) or enter custom text.</div>
+
+    <div class="tracer-row">
+      <select id="liPoPreset" onchange="loadLiPoPreset()">
+        <option value="0">Line 1: My ship is built of spice-wood and has a rudder of mu-lan;</option>
+        <option value="1">Line 2: Musicians sit at the two ends with jeweled bamboo flutes and pipes of gold.</option>
+        <option value="2">Line 3: Now with the strokes of my inspired pen I shake the Five Mountains.</option>
+        <option value="3">Line 4: Oh, deathless poetry! The songs of Chu-ping are ever glorious as the sun and moon,</option>
+      </select>
+      <input type="text" id="customLyricInput" placeholder="Or type custom lyrics here and click Map Text...">
+      <button onclick="mapCustomLyrics()">Map Text</button>
+      <button class="primary" onclick="playSyllablePhrase()">Intone Phrase</button>
+    </div>
+
+    <div class="syllable-strip" id="syllableStrip"></div>
+
+    <div class="tracer-row" style="margin-top:10px;">
+      <button onclick="generateScalaExport()">Generate Scala (.scl) Tuning</button>
+      <button onclick="generateMusicXmlExport()">Generate Microtonal MusicXML</button>
+      <button onclick="copyExportBox()">Copy Output</button>
+    </div>
+    <textarea class="export-box" id="exportBox" readonly placeholder="Click 'Generate Scala (.scl) Tuning' or 'Generate Microtonal MusicXML' to view exportable data..."></textarea>
+  </div>
+</div>
 
 <script>
-// --- DATA: PARTCH 43-TONE SCALE & 11-LIMIT DIAMOND ---
-const PARTCH_43 = [
-  { n: 1, d: 1, diamond: true }, { n: 81, d: 80, diamond: false }, { n: 33, d: 32, diamond: false },
-  { n: 21, d: 20, diamond: false }, { n: 16, d: 15, diamond: true }, { n: 12, d: 11, diamond: true },
-  { n: 11, d: 10, diamond: true }, { n: 10, d: 9, diamond: true }, { n: 9, d: 8, diamond: true },
-  { n: 8, d: 7, diamond: true }, { n: 7, d: 6, diamond: true }, { n: 32, d: 27, diamond: false },
-  { n: 6, d: 5, diamond: true }, { n: 11, d: 9, diamond: true }, { n: 5, d: 4, diamond: true },
-  { n: 14, d: 11, diamond: true }, { n: 9, d: 7, diamond: true }, { n: 21, d: 16, diamond: false },
-  { n: 4, d: 3, diamond: true }, { n: 27, d: 20, diamond: false }, { n: 11, d: 8, diamond: true },
-  { n: 7, d: 5, diamond: true }, { n: 10, d: 7, diamond: true }, { n: 16, d: 11, diamond: true },
-  { n: 40, d: 27, diamond: false }, { n: 3, d: 2, diamond: true }, { n: 32, d: 21, diamond: false },
-  { n: 14, d: 9, diamond: true }, { n: 11, d: 7, diamond: true }, { n: 8, d: 5, diamond: true },
-  { n: 18, d: 11, diamond: true }, { n: 5, d: 3, diamond: true }, { n: 27, d: 16, diamond: false },
-  { n: 12, d: 7, diamond: true }, { n: 7, d: 4, diamond: true }, { n: 16, d: 9, diamond: true },
-  { n: 9, d: 5, diamond: true }, { n: 20, d: 11, diamond: true }, { n: 11, d: 6, diamond: true },
-  { n: 15, d: 8, diamond: true }, { n: 40, d: 21, diamond: false }, { n: 64, d: 33, diamond: false },
-  { n: 160, d: 81, diamond: false }
+// --- Core Data: Partch 11-Limit Tonality Diamond & 43-Tone Scale ---
+const IDENTITIES = [1, 9, 5, 11, 3, 7];
+
+function gcd(a, b) {
+  while (b !== 0) { let t = b; b = a % b; a = t; }
+  return a;
+}
+
+function reduceOctave(num, den) {
+  while (num / den >= 2) den *= 2;
+  while (num / den < 1) num *= 2;
+  const g = gcd(num, den);
+  return { num: num / g, den: den / g };
+}
+
+const SCALE_43 = [
+  [1,1,true],[81,80,false],[33,32,false],[21,20,false],[16,15,true],[12,11,true],[11,10,true],[10,9,true],[9,8,true],
+  [8,7,true],[7,6,true],[32,27,false],[6,5,true],[11,9,true],[5,4,true],[14,11,true],[9,7,true],[21,16,false],
+  [4,3,true],[27,20,false],[11,8,true],[7,5,true],[10,7,true],[16,11,true],[40,27,false],[3,2,true],[32,21,false],
+  [14,9,true],[11,7,true],[8,5,true],[18,11,true],[5,3,true],[27,16,false],[12,7,true],[7,4,true],[16,9,true],
+  [9,5,true],[20,11,true],[11,6,true],[15,8,true],[40,21,false],[64,33,false],[160,81,false],[2,1,true]
+].map(([num, den, primary], idx) => {
+  const val = num / den;
+  const cents = 1200 * Math.log2(val);
+  return { idx, num, den, label: `${num}/${den}`, val, cents, primary };
+});
+
+const QWERTY_KEYS = [
+  'z','s','x','d','c','v','g','b','h','n','j','m',
+  'q','2','w','3','e','r','5','t','6','y','7','u',
+  'i','9','o','0','p','[',']'
 ];
 
-const IDENTITIES = [1, 9, 5, 11, 3, 7]; // Octave-reduced ascending odd identities
-
-function gcd(a, b) { return b === 0 ? a : gcd(b, a % b); }
-function reduceOctave(num, den) {
-  let n = num, d = den;
-  while (n / d >= 2) d *= 2;
-  while (n / d < 1) n *= 2;
-  const g = gcd(n, d);
-  return { n: n / g, d: d / g };
-}
-function ratioToCents(n, d) {
-  return 1200 * Math.log2(n / d);
-}
-
-// Build 6x6 Tonality Diamond Matrix
-// Row i = Otonality denominator identity, Col j = Utonality numerator identity
-const DIAMOND_MATRIX = [];
-for (let r = 0; r < 6; r++) {
-  const row = [];
-  for (let c = 0; c < 6; c++) {
-    const otoDen = IDENTITIES[r];
-    const utoNum = IDENTITIES[c];
-    const red = reduceOctave(utoNum, otoDen);
-    row.push({
-      r, c,
-      n: red.n,
-      d: red.d,
-      otoId: otoDen,
-      utoId: utoNum,
-      cents: ratioToCents(red.n, red.d)
-    });
-  }
-  DIAMOND_MATRIX.push(row);
-}
-
-// --- AUDIO ENGINE ---
+// --- Audio Engine ---
 let audioCtx = null;
-let droneNodes = [];
-let selectedRatio = { n: 1, d: 1, r: 0, c: 0, otoId: 1, utoId: 1 };
-let scaleIndex = 0;
+let droneNodes = null;
+let isDroneOn = false;
+let compare12Tet = false;
+let currentRatio = { num: 1, den: 1, label: '1/1', val: 1, cents: 0 };
+let selectedDiamond = { r: 0, c: 0 };
 
 function ensureAudio() {
-  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (!audioCtx) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
   if (audioCtx.state === 'suspended') audioCtx.resume();
 }
 
-function getBaseFreq() {
-  return parseFloat(document.getElementById('baseFreq').value);
+function getTonic() {
+  return parseFloat(document.getElementById('tonicSelect').value);
 }
 
-function playRatio(n, d, duration = 0.85, delay = 0) {
+function playTone(freq, duration = 0.85, gainLevel = 0.22) {
   ensureAudio();
-  const base = getBaseFreq();
-  const freq = base * (n / d);
-  const now = audioCtx.currentTime + delay;
-  const osc = audioCtx.createOscillator();
+  const now = audioCtx.currentTime;
+  const timbre = document.getElementById('timbreSelect').value;
+
+  const osc1 = audioCtx.createOscillator();
+  const osc2 = audioCtx.createOscillator();
+  const filter = audioCtx.createBiquadFilter();
   const gain = audioCtx.createGain();
-  osc.type = document.getElementById('timbre').value;
-  osc.frequency.setValueAtTime(freq, now);
 
-  gain.gain.setValueAtTime(0.001, now);
-  gain.gain.linearRampToValueAtTime(0.22, now + 0.03);
-  gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+  if (timbre === 'viola') {
+    osc1.type = 'sawtooth';
+    osc2.type = 'triangle';
+    osc2.detune.value = 3;
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(freq * 4.5, now);
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(gainLevel, now + 0.08);
+    gain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
+  } else if (timbre === 'chromelodeon') {
+    osc1.type = 'square';
+    osc2.type = 'sawtooth';
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(freq * 2.2, now);
+    filter.Q.value = 1.4;
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(gainLevel * 0.85, now + 0.04);
+    gain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
+  } else {
+    osc1.type = 'triangle';
+    osc2.type = 'sine';
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(freq * 6, now);
+    filter.frequency.exponentialRampToValueAtTime(freq * 1.2, now + duration);
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(gainLevel * 1.15, now + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0008, now + duration * 0.9);
+  }
 
-  osc.connect(gain);
+  osc1.frequency.setValueAtTime(freq, now);
+  osc2.frequency.setValueAtTime(freq * 2, now);
+
+  osc1.connect(filter);
+  osc2.connect(filter);
+  filter.connect(gain);
   gain.connect(audioCtx.destination);
-  osc.start(now);
-  osc.stop(now + duration + 0.02);
 
-  if (document.getElementById('compare12Tet').checked) {
-    const cents = ratioToCents(n, d);
-    const semi = Math.round(cents / 100);
-    const eqFreq = base * Math.pow(2, semi / 12);
-    const oscEq = audioCtx.createOscillator();
-    const gainEq = audioCtx.createGain();
-    oscEq.type = 'sine';
-    oscEq.frequency.setValueAtTime(eqFreq, now + 0.25);
-    gainEq.gain.setValueAtTime(0.001, now + 0.25);
-    gainEq.gain.linearRampToValueAtTime(0.16, now + 0.28);
-    gainEq.gain.exponentialRampToValueAtTime(0.001, now + duration + 0.25);
-    oscEq.connect(gainEq);
-    gainEq.connect(audioCtx.destination);
-    oscEq.start(now + 0.25);
-    oscEq.stop(now + duration + 0.28);
-  }
+  osc1.start(now);
+  osc2.start(now);
+  osc1.stop(now + duration + 0.05);
+  osc2.stop(now + duration + 0.05);
 }
 
-function updateDrone() {
-  droneNodes.forEach(n => { try { n.stop(); } catch(e) {} });
-  droneNodes = [];
-  if (!document.getElementById('droneToggle').checked) return;
+function selectRatio(num, den, rIdx = null, cIdx = null) {
+  const reduced = reduceOctave(num, den);
+  const val = reduced.num / reduced.den;
+  const cents = 1200 * Math.log2(val);
+  const tonic = getTonic();
+  const freq = tonic * val;
+
+  currentRatio = { ...reduced, label: `${reduced.num}/${reduced.den}`, val, cents };
+
+  // Nearest 12-TET note relative to tonic
+  const semitones = Math.round(cents / 100);
+  const tetFreq = tonic * Math.pow(2, semitones / 12);
+  const tetDiff = cents - semitones * 100;
+  const noteNames = ['G','G#','A','Bb','B','C','C#','D','Eb','E','F','F#'];
+  const tonicIdx = tonic === 261.6256 ? 5 : (tonic === 220 ? 2 : 0);
+  const noteName = noteNames[(tonicIdx + (semitones % 12) + 12) % 12];
+
+  document.getElementById('statRatio').textContent = currentRatio.label;
+  document.getElementById('statFreq').textContent = `${freq.toFixed(2)} Hz`;
+  document.getElementById('statCents').textContent = `${cents.toFixed(1)} ¢`;
+  document.getElementById('statDiff').textContent = `${tetDiff >= 0 ? '+' : ''}${tetDiff.toFixed(1)} ¢ (${noteName})`;
+
+  playTone(freq, 0.9, 0.22);
+  if (compare12Tet) {
+    setTimeout(() => playTone(tetFreq, 0.65, 0.16), 340);
+  }
+
+  if (rIdx !== null && cIdx !== null) {
+    selectedDiamond = { r: rIdx, c: cIdx };
+  }
+  highlightUI();
+}
+
+function toggleDrone() {
   ensureAudio();
-  const base = getBaseFreq();
-  [1, 1.5].forEach(mult => {
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.type = 'triangle';
-    osc.frequency.setValueAtTime(base * mult, audioCtx.currentTime);
-    gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-    osc.start();
-    droneNodes.push(osc);
-  });
-}
-
-document.getElementById('droneToggle').addEventListener('change', updateDrone);
-document.getElementById('baseFreq').addEventListener('change', () => {
-  updateDrone();
-  selectDiamondCell(selectedRatio.r ?? 0, selectedRatio.c ?? 0, false);
-});
-document.getElementById('stopAllBtn').addEventListener('click', () => {
-  document.getElementById('droneToggle').checked = false;
-  updateDrone();
-});
-
-// --- RENDER DIAMOND ---
-function renderDiamond() {
-  const container = document.getElementById('diamondContainer');
-  container.innerHTML = '';
-  // Display rotated 45 degrees visually as 11 rows (k = r + c from 0 to 10)
-  for (let k = 0; k <= 10; k++) {
-    const rowDiv = document.createElement('div');
-    rowDiv.className = 'diamond-row';
-    for (let r = 0; r < 6; r++) {
-      const c = k - r;
-      if (c >= 0 && c < 6) {
-        const cell = DIAMOND_MATRIX[r][c];
-        const el = document.createElement('div');
-        el.className = 'node';
-        el.dataset.r = r;
-        el.dataset.c = c;
-        if (cell.n === 1 && cell.d === 1) el.classList.add('unity');
-        el.innerHTML = `<div class="ratio">${cell.n}/${cell.d}</div><div class="cents">${cell.cents.toFixed(1)}¢</div>`;
-        el.addEventListener('click', () => selectDiamondCell(r, c, true));
-        rowDiv.appendChild(el);
-      }
+  const btn = document.getElementById('droneBtn');
+  if (isDroneOn) {
+    if (droneNodes) {
+      droneNodes.forEach(n => { try { n.stop(); } catch(e) {} });
+      droneNodes = null;
     }
-    container.appendChild(rowDiv);
+    isDroneOn = false;
+    btn.textContent = 'Drone: OFF (1/1 + 3/2)';
+    btn.classList.remove('active');
+  } else {
+    const tonic = getTonic();
+    const o1 = audioCtx.createOscillator();
+    const o2 = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o1.type = 'sine';
+    o2.type = 'triangle';
+    o1.frequency.value = tonic;
+    o2.frequency.value = tonic * 1.5;
+    g.gain.value = 0.06;
+    o1.connect(g);
+    o2.connect(g);
+    g.connect(audioCtx.destination);
+    o1.start();
+    o2.start();
+    droneNodes = [o1, o2];
+    isDroneOn = true;
+    btn.textContent = 'Drone: ON (1/1 + 3/2)';
+    btn.classList.add('active');
   }
 }
 
-function selectDiamondCell(r, c, shouldPlay = true) {
-  const cell = DIAMOND_MATRIX[r][c];
-  selectedRatio = cell;
-  document.querySelectorAll('.node').forEach(el => {
-    const nr = parseInt(el.dataset.r, 10);
-    const nc = parseInt(el.dataset.c, 10);
-    el.classList.remove('selected', 'otonal-highlight', 'utonal-highlight');
-    if (nr === r && nc === c) el.classList.add('selected');
-    else if (nr === r) el.classList.add('otonal-highlight');
-    else if (nc === c) el.classList.add('utonal-highlight');
-  });
-
-  const base = getBaseFreq();
-  const freq = base * (cell.n / cell.d);
-  const nearestSemi = Math.round(cell.cents / 100);
-  const dev = cell.cents - nearestSemi * 100;
-
-  document.getElementById('infoRatio').textContent = `${cell.n}/${cell.d}`;
-  document.getElementById('infoFreq').textContent = `${freq.toFixed(2)} Hz`;
-  document.getElementById('infoCents').textContent = `${cell.cents.toFixed(1)} ¢`;
-  document.getElementById('infoOto').textContent = `${cell.otoId}-Otonality`;
-  document.getElementById('infoUto').textContent = `${cell.utoId}-Utonality`;
-  document.getElementById('infoDev').textContent = `${dev >= 0 ? '+' : ''}${dev.toFixed(1)} ¢`;
-
-  if (shouldPlay) playRatio(cell.n, cell.d);
+function updateTonic() {
+  if (isDroneOn) {
+    toggleDrone();
+    toggleDrone();
+  }
+  selectRatio(currentRatio.num, currentRatio.den, selectedDiamond.r, selectedDiamond.c);
 }
 
-document.getElementById('playOtonalityBtn').addEventListener('click', () => {
-  const r = selectedRatio.r ?? 0;
-  DIAMOND_MATRIX[r].forEach((cell, idx) => playRatio(cell.n, cell.d, 0.7, idx * 0.22));
-});
-document.getElementById('playUtonalityBtn').addEventListener('click', () => {
-  const c = selectedRatio.c ?? 0;
+function toggle12Tet() {
+  compare12Tet = !compare12Tet;
+  const btn = document.getElementById('compare12TetBtn');
+  btn.textContent = `Compare 12-TET: ${compare12Tet ? 'ON' : 'OFF'}`;
+  btn.classList.toggle('active', compare12Tet);
+}
+
+function toggleGuide() {
+  const body = document.getElementById('guideBody');
+  const btn = document.getElementById('toggleGuideBtn');
+  const lbl = document.getElementById('guideToggleLabel');
+  const hidden = body.classList.toggle('hidden');
+  btn.textContent = hidden ? 'Show User Guide' : 'Hide User Guide';
+  btn.classList.toggle('active', !hidden);
+  lbl.textContent = hidden ? 'Click to expand' : 'Click to collapse';
+}
+
+// --- Build 11-Limit Tonality Diamond ---
+function buildDiamond() {
+  const grid = document.getElementById('diamondGrid');
+  grid.innerHTML = '';
   for (let r = 0; r < 6; r++) {
-    const cell = DIAMOND_MATRIX[r][c];
-    playRatio(cell.n, cell.d, 0.7, r * 0.22);
+    for (let c = 0; c < 6; c++) {
+      const num = IDENTITIES[r];
+      const den = IDENTITIES[c];
+      const red = reduceOctave(num, den);
+      const cell = document.createElement('div');
+      cell.className = 'diamond-cell';
+      if (red.num === 1 && red.den === 1) cell.classList.add('identity');
+      cell.dataset.r = r;
+      cell.dataset.c = c;
+      cell.dataset.ratio = `${red.num}/${red.den}`;
+      cell.innerHTML = `<span>${red.num}/${red.den}</span>`;
+      cell.onclick = () => selectRatio(red.num, red.den, r, c);
+      grid.appendChild(cell);
+    }
   }
-});
-document.getElementById('playChordBtn').addEventListener('click', () => {
-  const r = selectedRatio.r ?? 0;
-  const c = selectedRatio.c ?? 0;
-  DIAMOND_MATRIX[r].forEach((cell, idx) => playRatio(cell.n, cell.d, 0.65, idx * 0.18));
-  for (let row = 0; row < 6; row++) {
-    const cell = DIAMOND_MATRIX[row][c];
-    playRatio(cell.n, cell.d, 0.65, (6 + row) * 0.18);
-  }
-});
+}
 
-// --- RENDER 43-TONE SCALE ---
-let highlightDiamondOnly = false;
-function renderScale() {
+function playDiagonal(type) {
+  for (let i = 0; i < 6; i++) {
+    const r = type === 'otonal' ? i : selectedDiamond.r;
+    const c = type === 'otonal' ? selectedDiamond.c : i;
+    const red = reduceOctave(IDENTITIES[r], IDENTITIES[c]);
+    setTimeout(() => selectRatio(red.num, red.den, r, c), i * 240);
+  }
+}
+
+// --- Build 43-Tone Scale ---
+function buildScale43() {
   const grid = document.getElementById('scaleGrid');
   grid.innerHTML = '';
-  PARTCH_43.forEach((item, idx) => {
-    const cents = ratioToCents(item.n, item.d);
-    const cell = document.createElement('div');
-    cell.className = 'scale-cell ' + (item.diamond ? 'diamond-member' : 'secondary-member');
-    if (highlightDiamondOnly && !item.diamond) cell.style.opacity = '0.32';
-    if (idx === scaleIndex) cell.classList.add('selected');
-    cell.innerHTML = `
-      <div class="deg">#${idx + 1}</div>
-      <div class="rat">${item.n}/${item.d}</div>
-      <div class="cnt">${cents.toFixed(1)}¢</div>
+  SCALE_43.forEach((item, idx) => {
+    const btn = document.createElement('div');
+    btn.className = `scale-btn ${item.primary ? 'primary-tone' : 'secondary-tone'}`;
+    btn.dataset.ratio = item.label;
+    const keyHint = QWERTY_KEYS[idx] ? QWERTY_KEYS[idx].toUpperCase() : '';
+    btn.innerHTML = `
+      <span class="r">${item.label}</span>
+      <span class="c">${item.cents.toFixed(0)}¢</span>
+      <span class="k">${keyHint}</span>
     `;
-    cell.addEventListener('click', () => {
-      scaleIndex = idx;
-      selectedRatio = { n: item.n, d: item.d, r: 0, c: 0, otoId: item.d, utoId: item.n, cents };
-      renderScale();
-      playRatio(item.n, item.d);
-    });
-    grid.appendChild(cell);
+    btn.onclick = () => selectRatio(item.num, item.den);
+    grid.appendChild(btn);
   });
 }
 
-document.getElementById('playScaleAscBtn').addEventListener('click', () => {
-  PARTCH_43.forEach((item, idx) => playRatio(item.n, item.d, 0.35, idx * 0.11));
-  playRatio(2, 1, 0.7, PARTCH_43.length * 0.11);
-});
-document.getElementById('filterDiamondBtn').addEventListener('click', () => {
-  highlightDiamondOnly = !highlightDiamondOnly;
-  renderScale();
-});
-
-// --- RENDER ADAPTED VIOLA FINGERBOARD ---
-function renderViola() {
-  const svg = document.getElementById('violaSvg');
+// --- Build Adapted Viola Fingerboard ---
+function buildViolaBoard() {
+  const board = document.getElementById('violaBoard');
   const strings = [
-    { name: 'A4 (441 Hz)', mult: 2.25, y: 42 },
-    { name: 'D4 (294 Hz)', mult: 1.5, y: 92 },
-    { name: 'G3 (196 Hz)', mult: 1.0, y: 142 },
-    { name: 'C3 (130.7 Hz)', mult: 2/3, y: 192 }
+    { name: 'A4 (9/8)', mult: 9/8 },
+    { name: 'D4 (3/2)', mult: 3/4 },
+    { name: 'G3 (1/1)', mult: 1/2 },
+    { name: 'C3 (4/3)', mult: 1/3 }
   ];
   const brads = [
-    { n: 1, d: 1 }, { n: 16, d: 15 }, { n: 12, d: 11 }, { n: 10, d: 9 }, { n: 9, d: 8 },
-    { n: 8, d: 7 }, { n: 7, d: 6 }, { n: 6, d: 5 }, { n: 11, d: 9 }, { n: 5, d: 4 },
-    { n: 9, d: 7 }, { n: 4, d: 3 }, { n: 11, d: 8 }, { n: 7, d: 5 }, { n: 10, d: 7 },
-    { n: 16, d: 11 }, { n: 3, d: 2 }, { n: 8, d: 5 }, { n: 5, d: 3 }, { n: 7, d: 4 },
-    { n: 16, d: 9 }, { n: 15, d: 8 }, { n: 2, d: 1 }
+    [1,1],[16,15],[12,11],[9,8],[8,7],[7,6],[6,5],[11,9],[5,4],[9,7],[4,3],[11,8],[7,5],[3,2],[8,5],[5,3],[7,4],[16,9],[15,8],[2,1]
   ];
-
-  let html = `<rect x="110" y="20" width="830" height="190" rx="8" fill="#1e1b18" stroke="#3f372e" stroke-width="2"/>`;
-  strings.forEach(s => {
-    html += `<text x="12" y="${s.y + 4}" fill="#94a0b8" font-size="12" font-weight="600">${s.name}</text>`;
-    html += `<line x1="110" y1="${s.y}" x2="940" y2="${s.y}" stroke="#cbd5e1" stroke-width="2"/>`;
-  });
-
-  brads.forEach(b => {
-    // Logarithmic/string-length placement: pos = 1 - d/n (scaled to 800px width)
-    const ratioVal = b.n / b.d;
-    const x = 125 + (1 - 1 / ratioVal) * 1560;
-    html += `<line x1="${x}" y1="24" x2="${x}" y2="206" stroke="#b45309" stroke-width="1.5" stroke-dasharray="3,3"/>`;
-    html += `<text x="${x}" y="14" fill="#fbbf24" font-size="10" text-anchor="middle">${b.n}/${b.d}</text>`;
-    strings.forEach(s => {
-      html += `<circle cx="${x}" cy="${s.y}" r="6" fill="#f59e0b" stroke="#111" stroke-width="1.5" style="cursor:pointer;"
-        onclick="playViolaNote(${b.n}, ${b.d}, ${s.mult})"/>`;
+  board.innerHTML = '';
+  strings.forEach(str => {
+    const row = document.createElement('div');
+    row.className = 'viola-string';
+    row.innerHTML = `<span class="string-label">${str.name}</span>`;
+    brads.forEach(([n, d]) => {
+      const btn = document.createElement('button');
+      btn.className = 'brad-btn';
+      btn.textContent = `${n}/${d}`;
+      btn.onclick = () => {
+        const freq = getTonic() * str.mult * (n / d);
+        document.getElementById('statRatio').textContent = `${n}/${d} on ${str.name.split(' ')[0]}`;
+        document.getElementById('statFreq').textContent = `${freq.toFixed(2)} Hz`;
+        document.getElementById('statCents').textContent = `${(1200 * Math.log2(n/d)).toFixed(1)} ¢`;
+        playTone(freq, 0.9, 0.22);
+      };
+      row.appendChild(btn);
     });
+    board.appendChild(row);
   });
-  svg.innerHTML = html;
 }
 
-window.playViolaNote = function(n, d, strMult) {
-  const num = Math.round(n * strMult * 100);
-  const den = d * 100;
-  selectedRatio = { n, d, r: 0, c: 0, otoId: d, utoId: n, cents: ratioToCents(n, d) };
-  playRatio(num, den, 0.95);
-};
+function highlightUI() {
+  document.querySelectorAll('.diamond-cell').forEach(cell => {
+    const r = parseInt(cell.dataset.r, 10);
+    const c = parseInt(cell.dataset.c, 10);
+    cell.classList.toggle('active', r === selectedDiamond.r && c === selectedDiamond.c);
+    cell.classList.toggle('otonal-highlight', c === selectedDiamond.c && r !== selectedDiamond.r);
+    cell.classList.toggle('utonal-highlight', r === selectedDiamond.r && c !== selectedDiamond.c);
+  });
+  document.querySelectorAll('.scale-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.ratio === currentRatio.label);
+  });
+}
 
-// --- LI PO SPEECH-INFLECTION TRACER ---
-const LI_PO_LINES = [
+// --- Li Po Speech-Inflection Tracer ---
+const LI_PO_PRESETS = [
   [
-    { w: "My", r: "8/7" }, { w: "ship", r: "1/1" }, { w: "is", r: "9/8" }, { w: "built", r: "5/4" },
-    { w: "of", r: "11/8" }, { w: "spice-wood", r: "3/2" }, { w: "and", r: "4/3" }, { w: "has", r: "5/4" },
-    { w: "a", r: "9/8" }, { w: "rud-der", r: "7/4" }, { w: "of", r: "3/2" }, { w: "mu-lan;", r: "1/1" }
+    { w: 'My', r: [8,7] }, { w: 'ship', r: [3,2] }, { w: 'is', r: [4,3] }, { w: 'built', r: [5,4] },
+    { w: 'of', r: [9,8] }, { w: 'spice-', r: [11,8] }, { w: 'wood', r: [3,2] }, { w: 'and', r: [4,3] },
+    { w: 'has', r: [5,4] }, { w: 'a', r: [9,8] }, { w: 'rud-', r: [7,4] }, { w: 'der', r: [3,2] },
+    { w: 'of', r: [4,3] }, { w: 'mu-', r: [5,4] }, { w: 'lan;', r: [1,1] }
   ],
   [
-    { w: "Mu-si-cians", r: "9/8" }, { w: "sit", r: "5/4" }, { w: "at", r: "6/5" }, { w: "the", r: "1/1" },
-    { w: "two", r: "3/2" }, { w: "ends", r: "11/8" }, { w: "with", r: "5/4" }, { w: "jew-eled", r: "7/4" },
-    { w: "bam-boo", r: "3/2" }, { w: "flutes", r: "2/1" }, { w: "and", r: "7/4" }, { w: "pipes", r: "3/2" },
-    { w: "of", r: "5/4" }, { w: "gold.", r: "1/1" }
+    { w: 'Mu-', r: [9,8] }, { w: 'si-', r: [5,4] }, { w: 'cians', r: [4,3] }, { w: 'sit', r: [3,2] },
+    { w: 'at', r: [11,8] }, { w: 'the', r: [5,4] }, { w: 'two', r: [7,4] }, { w: 'ends', r: [3,2] },
+    { w: 'with', r: [4,3] }, { w: 'jew-', r: [11,6] }, { w: 'eled', r: [7,4] }, { w: 'bam-', r: [3,2] },
+    { w: 'boo', r: [5,4] }, { w: 'flutes', r: [7,4] }, { w: 'and', r: [3,2] }, { w: 'pipes', r: [15,8] },
+    { w: 'of', r: [7,4] }, { w: 'gold.', r: [2,1] }
   ],
   [
-    { w: "Now", r: "3/2" }, { w: "with", r: "4/3" }, { w: "the", r: "9/8" }, { w: "strokes", r: "7/4" },
-    { w: "of", r: "3/2" }, { w: "my", r: "11/8" }, { w: "in-spired", r: "5/3" }, { w: "pen", r: "2/1" },
-    { w: "I", r: "7/4" }, { w: "shake", r: "3/2" }, { w: "the", r: "5/4" }, { w: "Five", r: "9/8" },
-    { w: "Moun-tains.", r: "1/1" }
+    { w: 'Now', r: [3,2] }, { w: 'with', r: [4,3] }, { w: 'the', r: [9,8] }, { w: 'strokes', r: [7,4] },
+    { w: 'of', r: [3,2] }, { w: 'my', r: [11,8] }, { w: 'in-', r: [5,4] }, { w: 'spired', r: [7,4] },
+    { w: 'pen', r: [15,8] }, { w: 'I', r: [3,2] }, { w: 'shake', r: [2,1] }, { w: 'the', r: [7,4] },
+    { w: 'Five', r: [11,6] }, { w: 'Moun-', r: [3,2] }, { w: 'tains.', r: [1,1] }
   ],
   [
-    { w: "While", r: "16/9" }, { w: "the", r: "8/5" }, { w: "pal-a-ces", r: "3/2" }, { w: "and", r: "4/3" },
-    { w: "tow-ers", r: "16/11" }, { w: "of", r: "6/5" }, { w: "the", r: "9/8" }, { w: "Chu", r: "8/7" },
-    { w: "kings", r: "1/1" }, { w: "have", r: "16/15" }, { w: "van-ished", r: "8/7" }, { w: "from", r: "9/8" },
-    { w: "the", r: "16/15" }, { w: "hills.", r: "1/1" }
+    { w: 'Oh,', r: [7,4] }, { w: 'death-', r: [15,8] }, { w: 'less', r: [3,2] }, { w: 'po-', r: [11,8] },
+    { w: 'e-', r: [5,4] }, { w: 'try!', r: [3,2] }, { w: 'The', r: [9,8] }, { w: 'songs', r: [3,2] },
+    { w: 'of', r: [4,3] }, { w: 'Chu-', r: [11,8] }, { w: 'ping', r: [5,4] }, { w: 'are', r: [9,8] },
+    { w: 'ev-', r: [7,4] }, { w: 'er', r: [3,2] }, { w: 'glo-', r: [15,8] }, { w: 'ri-', r: [7,4] },
+    { w: 'ous', r: [3,2] }, { w: 'as', r: [5,4] }, { w: 'the', r: [4,3] }, { w: 'sun', r: [7,4] },
+    { w: 'and', r: [3,2] }, { w: 'moon.', r: [1,1] }
   ]
 ];
 
-let activePhrase = JSON.parse(JSON.stringify(LI_PO_LINES[0]));
+let activePhrase = [...LI_PO_PRESETS[0]];
 
-function renderPhrase() {
-  const container = document.getElementById('phraseTokens');
-  container.innerHTML = '';
-  activePhrase.forEach((tok, idx) => {
-    const card = document.createElement('div');
-    card.className = 'token-card';
-    card.id = `tok-${idx}`;
-    const opts = ['1/1','16/15','9/8','8/7','6/5','5/4','4/3','11/8','16/11','3/2','8/5','5/3','7/4','16/9','2/1']
-      .map(rat => `<option value="${rat}" ${rat === tok.r ? 'selected' : ''}>${rat}</option>`).join('');
-    card.innerHTML = `
-      <div class="token-word">${tok.w}</div>
-      <select data-idx="${idx}">${opts}</select>
-    `;
-    card.querySelector('select').addEventListener('change', (e) => {
-      activePhrase[idx].r = e.target.value;
-      const [n, d] = e.target.value.split('/').map(Number);
-      playRatio(n, d, 0.5);
-      updateExports();
-    });
-    container.appendChild(card);
+function renderSyllables() {
+  const strip = document.getElementById('syllableStrip');
+  strip.innerHTML = '';
+  activePhrase.forEach((item, idx) => {
+    const chip = document.createElement('div');
+    chip.className = 'syllable-chip';
+    chip.id = `syl-${idx}`;
+    chip.innerHTML = `<span class="word">${item.w}</span><span class="rat">${item.r[0]}/${item.r[1]}</span>`;
+    chip.onclick = () => selectRatio(item.r[0], item.r[1]);
+    strip.appendChild(chip);
   });
-  updateExports();
 }
 
-document.getElementById('liPoPreset').addEventListener('change', (e) => {
-  activePhrase = JSON.parse(JSON.stringify(LI_PO_LINES[parseInt(e.target.value, 10)]));
-  renderPhrase();
-});
+function loadLiPoPreset() {
+  const idx = parseInt(document.getElementById('liPoPreset').value, 10);
+  activePhrase = [...LI_PO_PRESETS[idx]];
+  renderSyllables();
+}
 
-document.getElementById('mapCustomLyricBtn').addEventListener('click', () => {
-  const txt = document.getElementById('customLyricInput').value.trim();
-  if (!txt) return;
-  const contour = ['9/8', '5/4', '11/8', '3/2', '7/4', '3/2', '5/4', '1/1'];
-  activePhrase = txt.split(/\s+/).map((w, i) => ({ w, r: contour[i % contour.length] }));
-  renderPhrase();
-});
+function mapCustomLyrics() {
+  const text = document.getElementById('customLyricInput').value.trim();
+  if (!text) return;
+  const words = text.split(/\s+/);
+  const speechPool = [[9,8],[5,4],[4,3],[11,8],[3,2],[7,4],[16,9],[11,6],[1,1]];
+  activePhrase = words.map((w, i) => {
+    const r = i === words.length - 1 ? [1,1] : speechPool[(w.length + i * 2) % speechPool.length];
+    return { w, r };
+  });
+  renderSyllables();
+}
 
-document.getElementById('playPhraseBtn').addEventListener('click', () => {
-  activePhrase.forEach((tok, idx) => {
-    const [n, d] = tok.r.split('/').map(Number);
-    playRatio(n, d, 0.42, idx * 0.34);
+function playSyllablePhrase() {
+  activePhrase.forEach((item, i) => {
     setTimeout(() => {
-      document.querySelectorAll('.token-card').forEach(c => c.classList.remove('playing'));
-      const el = document.getElementById(`tok-${idx}`);
-      if (el) el.classList.add('playing');
-    }, idx * 340);
+      document.querySelectorAll('.syllable-chip').forEach(el => el.classList.remove('active'));
+      const el = document.getElementById(`syl-${i}`);
+      if (el) el.classList.add('active');
+      selectRatio(item.r[0], item.r[1]);
+    }, i * 340);
   });
-  setTimeout(() => {
-    document.querySelectorAll('.token-card').forEach(c => c.classList.remove('playing'));
-  }, activePhrase.length * 340 + 400);
-});
-
-// --- EXPORT GENERATORS ---
-function updateExports() {
-  // Scala .scl
-  let scl = "! partch_43.scl\n!\nHarry Partch 43-Tone Just Intonation Scale\n 43\n!\n";
-  for (let i = 1; i < PARTCH_43.length; i++) {
-    scl += ` ${PARTCH_43[i].n}/${PARTCH_43[i].d}\n`;
-  }
-  scl += " 2/1\n";
-  document.getElementById('sclOutput').value = scl;
-
-  // MusicXML snippet
-  let xml = `<?xml version="1.0" encoding="UTF-8"?>\n<score-partwise version="4.0">\n  <part-list><score-part id="P1"><part-name>Intoning Voice</part-name></score-part></part-list>\n  <part id="P1"><measure number="1">\n`;
-  activePhrase.forEach(tok => {
-    const [n, d] = tok.r.split('/').map(Number);
-    const cents = ratioToCents(n, d);
-    const semisFromG = Math.round(cents / 100);
-    const alterSemis = ((cents - semisFromG * 100) / 100).toFixed(2);
-    const steps = ['G','G','A','A','B','C','C','D','D','E','F','F','G'];
-    const step = steps[Math.min(12, Math.max(0, semisFromG))];
-    xml += `    <note><pitch><step>${step}</step><alter>${alterSemis}</alter><octave>3</octave></pitch><duration>1</duration><type>quarter</type><lyric><text>${tok.w} (${tok.r})</text></lyric></note>\n`;
-  });
-  xml += `  </measure></part>\n</score-partwise>`;
-  document.getElementById('xmlOutput').value = xml;
 }
 
-document.getElementById('copySclBtn').addEventListener('click', () => {
-  const el = document.getElementById('sclOutput');
-  el.select();
-  navigator.clipboard.writeText(el.value);
-});
-document.getElementById('copyXmlBtn').addEventListener('click', () => {
-  const el = document.getElementById('xmlOutput');
-  el.select();
-  navigator.clipboard.writeText(el.value);
-});
+// --- Exports: Scala (.scl) & Microtonal MusicXML ---
+function generateScalaExport() {
+  const lines = [
+    '! partch_43.scl',
+    'Harry Partch 43-Tone Just Intonation Scale (11-Limit)',
+    '43',
+    '!'
+  ];
+  SCALE_43.slice(1).forEach(s => {
+    lines.push(`${s.num}/${s.den}`);
+  });
+  document.getElementById('exportBox').value = lines.join('
+');
+}
 
-// --- KEYBOARD NAVIGATION (4-WAY ARROWS & QWERTY) ---
-const QWERTY_MAP = "awsedftgyhujkolp;'zxcvbnm,./";
+function generateMusicXmlExport() {
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<score-partwise version="3.1">
+  <work><work-title>On the Ship of Spice-Wood (Partch Ratio Excerpt)</work-title></work>
+  <part-list><score-part id="P1"><part-name>Intoning Voice</part-name></score-part></part-list>
+  <part id="P1">
+    <measure number="1">
+      <attributes><divisions>1</divisions><clef><sign>G</sign><line>2</line></clef></attributes>
+      ${activePhrase.slice(0, 6).map(s => {
+        const cents = 1200 * Math.log2(s.r[0] / s.r[1]);
+        const alter = ((cents % 100) / 100).toFixed(2);
+        return `<note><pitch><step>G</step><alter>${alter}</alter><octave>3</octave></pitch><duration>1</duration><lyric><text>${s.w} (${s.r[0]}/${s.r[1]})</text></lyric></note>`;
+      }).join('
+      ')}
+    </measure>
+  </part>
+</score-partwise>`;
+  document.getElementById('exportBox').value = xml;
+}
+
+function copyExportBox() {
+  const box = document.getElementById('exportBox');
+  if (!box.value) generateScalaExport();
+  box.select();
+  document.execCommand('copy');
+}
+
+// --- Keyboard Navigation (4-Way Arrows + QWERTY Scale) ---
 window.addEventListener('keydown', (e) => {
-  if (['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+  if (document.activeElement.tagName === 'INPUT') return;
+  let { r, c } = selectedDiamond;
+  if (e.key === 'ArrowUp') { e.preventDefault(); r = (r + 5) % 6; selectRatio(IDENTITIES[r], IDENTITIES[c], r, c); return; }
+  if (e.key === 'ArrowDown') { e.preventDefault(); r = (r + 1) % 6; selectRatio(IDENTITIES[r], IDENTITIES[c], r, c); return; }
+  if (e.key === 'ArrowLeft') { e.preventDefault(); c = (c + 5) % 6; selectRatio(IDENTITIES[r], IDENTITIES[c], r, c); return; }
+  if (e.key === 'ArrowRight') { e.preventDefault(); c = (c + 1) % 6; selectRatio(IDENTITIES[r], IDENTITIES[c], r, c); return; }
 
-  if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
-    e.preventDefault();
-    const activeTab = document.querySelector('.tab-btn.active').dataset.tab;
-    if (activeTab === 'diamondTab') {
-      let r = selectedRatio.r ?? 0;
-      let c = selectedRatio.c ?? 0;
-      if (e.key === 'ArrowUp') { r = Math.max(0, r - 1); c = Math.max(0, c - 1); }
-      if (e.key === 'ArrowDown') { r = Math.min(5, r + 1); c = Math.min(5, c + 1); }
-      if (e.key === 'ArrowLeft') { c = Math.max(0, c - 1); }
-      if (e.key === 'ArrowRight') { c = Math.min(5, c + 1); }
-      selectDiamondCell(r, c, true);
-    } else if (activeTab === 'scaleTab') {
-      if (e.key === 'ArrowRight' || e.key === 'ArrowUp') scaleIndex = (scaleIndex + 1) % PARTCH_43.length;
-      if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') scaleIndex = (scaleIndex - 1 + PARTCH_43.length) % PARTCH_43.length;
-      const item = PARTCH_43[scaleIndex];
-      selectedRatio = { n: item.n, d: item.d, r: 0, c: 0, otoId: item.d, utoId: item.n, cents: ratioToCents(item.n, item.d) };
-      renderScale();
-      playRatio(item.n, item.d);
-    }
-  } else {
-    const idx = QWERTY_MAP.indexOf(e.key.toLowerCase());
-    if (idx !== -1 && idx < PARTCH_43.length) {
-      scaleIndex = idx;
-      const item = PARTCH_43[idx];
-      selectedRatio = { n: item.n, d: item.d, r: 0, c: 0, otoId: item.d, utoId: item.n, cents: ratioToCents(item.n, item.d) };
-      renderScale();
-      playRatio(item.n, item.d);
-    }
+  const kIdx = QWERTY_KEYS.indexOf(e.key.toLowerCase());
+  if (kIdx !== -1 && SCALE_43[kIdx]) {
+    const s = SCALE_43[kIdx];
+    selectRatio(s.num, s.den);
   }
 });
 
-// --- TAB SWITCHING ---
-document.querySelectorAll('.tab-btn').forEach(btn => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-    document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
-    btn.classList.add('active');
-    document.getElementById(btn.dataset.tab).classList.add('active');
-  });
-});
-
-// --- SCOPE VISUALIZER (LISSAJOUS & WAVEFORM) ---
-const canvas = document.getElementById('scopeCanvas');
-const ctx = canvas.getContext('2d');
+// --- Lissajous & Waveform Visualizer ---
 let phase = 0;
-
 function drawScope() {
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  const mode = document.getElementById('scopeMode').value;
-  const n = selectedRatio.n || 1;
-  const d = selectedRatio.d || 1;
+  const canvas = document.getElementById('scopeCanvas');
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width;
+  const h = canvas.height;
+  const mode = document.getElementById('scopeModeSelect').value;
 
-  // Grid crosshair
-  ctx.strokeStyle = '#1f2430';
+  ctx.fillStyle = '#0a0c10';
+  ctx.fillRect(0, 0, w, h);
+
+  ctx.strokeStyle = '#1f2636';
   ctx.lineWidth = 1;
   ctx.beginPath();
-  ctx.moveTo(0, canvas.height / 2); ctx.lineTo(canvas.width, canvas.height / 2);
-  ctx.moveTo(canvas.width / 2, 0); ctx.lineTo(canvas.width / 2, canvas.height);
+  ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2);
+  ctx.moveTo(w / 2, 0); ctx.lineTo(w / 2, h);
   ctx.stroke();
 
+  ctx.strokeStyle = '#e59838';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+
   if (mode === 'lissajous') {
-    ctx.strokeStyle = '#38bdf8';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    const cx = canvas.width / 2;
-    const cy = canvas.height / 2;
-    const rx = 180;
-    const ry = 72;
+    const a = currentRatio.num;
+    const b = currentRatio.den;
     const steps = 600;
     for (let i = 0; i <= steps; i++) {
-      const t = (i / steps) * Math.PI * 2 * Math.min(d, 16);
-      const x = cx + rx * Math.sin(d * t + phase);
-      const y = cy + ry * Math.sin(n * t);
-      if (i === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
+      const t = (i / steps) * Math.PI * 2;
+      const x = w / 2 + Math.sin(a * t + phase) * (w * 0.36);
+      const y = h / 2 + Math.sin(b * t) * (h * 0.38);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
     }
-    ctx.stroke();
   } else {
-    // 1/1 Reference wave
-    ctx.strokeStyle = '#a78bfa';
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    for (let x = 0; x < canvas.width; x++) {
-      const t = (x / canvas.width) * Math.PI * 4 + phase;
-      const y = canvas.height / 2 + 55 * Math.sin(t);
+    for (let x = 0; x < w; x++) {
+      const t = (x / w) * Math.PI * 8 + phase;
+      const y1 = Math.sin(t);
+      const y2 = Math.sin(t * currentRatio.val);
+      const y = h / 2 - ((y1 + y2) * 0.25) * (h * 0.7);
       if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
     }
-    ctx.stroke();
-
-    // Selected ratio wave
-    ctx.strokeStyle = '#f59e0b';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    for (let x = 0; x < canvas.width; x++) {
-      const t = ((x / canvas.width) * Math.PI * 4 + phase) * (n / d);
-      const y = canvas.height / 2 + 55 * Math.sin(t);
-      if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-    }
-    ctx.stroke();
   }
-
+  ctx.stroke();
   phase += 0.015;
   requestAnimationFrame(drawScope);
 }
 
-// --- INIT ---
-renderDiamond();
-selectDiamondCell(0, 0, false);
-renderScale();
-renderViola();
-renderPhrase();
+// --- Initialize ---
+buildDiamond();
+buildScale43();
+buildViolaBoard();
+renderSyllables();
+highlightUI();
 drawScope();
 </script>
 </body>
